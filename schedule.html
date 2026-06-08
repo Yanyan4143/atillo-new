@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio | CPA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230a0a0c' stroke='%2310B981' stroke-width='3'/><text x='50' y='68' text-anchor='middle' font-size='50' font-family='monospace' font-weight='bold' fill='%2310B981'>A</text><rect x='12' y='12' width='12' height='12' rx='3' fill='%2310B981' opacity='0.8'/></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background-color: #0A0A0C; scroll-behavior: smooth; }
+    body {
+      background-color: #0A0A0C;
+      color: #F4F4F6;
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; width: 100%; flex: 1; }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 0; border-bottom: 1px solid #1e1e24; margin-bottom: 2rem;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+      letter-spacing: 0.15em; color: #5C5C68; transition: color 0.2s;
+    }
+    .back-link:hover { color: #10B981; }
+    .back-link svg { width: 12px; height: 12px; stroke: currentColor; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; }
+    .logo-box {
+      width: 1.5rem; height: 1.5rem; border: 1px solid rgba(16,185,129,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-dot { width: 0.5rem; height: 0.5rem; background-color: #10B981; }
+    .logo-text {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.875rem;
+      font-weight: 700; letter-spacing: 0.2em;
+    }
+    .page-title { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .page-subtitle {
+      font-family: 'JetBrains Mono', monospace; color: #5C5C68; margin-bottom: 2rem;
+    }
+    .booking-card {
+      background: #0e0e12; border: 1px solid #1e1e24;
+      border-radius: 1.5rem; padding: 2rem;
+    }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: #5C5C68; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    .date-picker-wrapper { margin-bottom: 2rem; }
+    .date-picker-wrapper input {
+      width: 100%; background: #0A0A0C; border: 1px solid #1e1e24;
+      padding: 0.875rem 1rem; border-radius: 0.75rem; color: #F4F4F6;
+      font-family: inherit; font-size: 1rem; cursor: pointer;
+    }
+    .time-slots-heading {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: #5C5C68; letter-spacing: 0.15em; text-transform: uppercase;
+      margin-bottom: 1rem; margin-top: 1rem; text-align: center;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem; margin-bottom: 2rem; min-height: 100px;
+    }
+    .slot-btn {
+      background: #0A0A0C; border: 1px solid #1e1e24;
+      color: #8C8C98; padding: 0.75rem 0.5rem; border-radius: 0.75rem;
+      text-align: center; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem; cursor: pointer; transition: all 0.2s;
+    }
+    .slot-btn:hover:not(.booked) { border-color: #10B981; color: #10B981; }
+    .slot-btn.selected {
+      background: rgba(16,185,129,0.1); border-color: #10B981;
+      color: #10B981; box-shadow: 0 0 12px rgba(16,185,129,0.2);
+    }
+    .slot-btn.booked {
+      opacity: 0.3; text-decoration: line-through;
+      cursor: not-allowed; background: #0e0e12;
+    }
+    .btn-submit {
+      width: 100%; padding: 1rem; background: #10B981; color: #0A0A0C;
+      border: none; font-family: inherit; font-weight: 700; font-size: 1rem;
+      letter-spacing: 0.1em; cursor: pointer;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      box-shadow: 0 0 32px rgba(16,185,129,0.35);
+      transition: all 0.3s ease; opacity: 0.5; pointer-events: none;
+    }
+    .btn-submit.active { opacity: 1; pointer-events: auto; }
+    .btn-submit.active:hover { background: #34D399; box-shadow: 0 0 52px rgba(16,185,129,0.6); }
+
+    #proToast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: #1a1a1f; backdrop-filter: blur(12px);
+      padding: 0.75rem 1.5rem; border-radius: 60px;
+      display: flex; align-items: center; gap: 0.75rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+      color: #e4e4e7; border: 1px solid rgba(16,185,129,0.3);
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+      z-index: 9999; opacity: 0; transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    #proToast.show {
+      opacity: 1 !important;
+      transform: translateX(-50%) translateY(0) !important;
+    }
+    #proToast a { color: #10B981; text-decoration: underline; font-weight: 600; margin-left: 0.5rem; }
+    .toast-icon { font-size: 1.2rem; }
+    .loading-text { color: #5C5C68; text-align: center; padding: 1rem; grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="index.html" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to main site
+      </a>
+      <a href="index.html" class="logo">
+        <div class="logo-box"><div class="logo-dot"></div></div>
+        <span class="logo-text">ATILLO</span>
+      </a>
+    </nav>
+
+    <h1 class="page-title">Pick a time<span style="color:#10B981;">.</span></h1>
+    <p class="page-subtitle">// Real‑time availability. Slots load instantly.</p>
+
+    <div class="booking-card">
+      <div class="date-picker-wrapper">
+        <label class="section-label">Select date</label>
+        <input type="text" id="datePicker" placeholder="Pick a date..." readonly>
+      </div>
+      <div>
+        <div class="time-slots-heading" id="slotHeading">Available time slots</div>
+        <div id="slotsContainer" class="slots-grid">
+          <p class="loading-text">Pick a date to see slots.</p>
+        </div>
+      </div>
+      <button id="submitBtn" class="btn-submit" disabled>Confirm Booking</button>
+    </div>
+  </div>
+
+  <div id="proToast">
+    <span class="toast-icon">🎉</span>
+    <span id="toastMsg">Thank you! Your meeting request has been sent.</span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://iucgzhetsdmsuvpagreh.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1Y2d6aGV0c2Rtc3V2cGFncmVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3MDIzMjEsImV4cCI6MjA5NjI3ODMyMX0.WpWBoyNed-HQOgC8rGCfmRuWpsZ0--s2x9R4Utnh8hI';
+    const EMAILJS_USER_ID = 'bid0DSFa4gtw6aU8x';
+    const EMAILJS_SERVICE_ID = 'service_9gip8bc';
+    const EMAILJS_TEMPLATE_ID = 'template_x7sr1w6';
+
+    emailjs.init(EMAILJS_USER_ID);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const userName = sessionStorage.getItem('calendly_name') || 'Guest';
+    const userEmail = sessionStorage.getItem('calendly_email') || '';
+    const userMessage = sessionStorage.getItem('calendly_message') || '';
+
+    const dateInput = document.getElementById('datePicker');
+    const slotsContainer = document.getElementById('slotsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let selectedDate = null;
+    let selectedTime = null;
+    let allFutureBookings = {};
+
+    function generateSlots() {
+      const slots = [];
+      for (let h = 9; h < 17; h++) {
+        for (let m = 0; m < 60; m += 30) {
+          slots.push(`${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`);
+        }
+      }
+      return slots;
+    }
+
+    async function loadAllBookings() {
+      const today = new Date().toISOString().split('T')[0];
+      const { data, error } = await supabaseClient
+        .from('bookings')
+        .select('date, time')
+        .gte('date', today);
+      if (error) { console.error('Error loading bookings:', error); return; }
+      allFutureBookings = {};
+      data.forEach(booking => {
+        if (!allFutureBookings[booking.date]) allFutureBookings[booking.date] = [];
+        allFutureBookings[booking.date].push(booking.time);
+      });
+    }
+
+    loadAllBookings();
+
+    function renderSlots() {
+      slotsContainer.innerHTML = '';
+      if (!selectedDate) {
+        slotsContainer.innerHTML = '<p class="loading-text">Pick a date to see slots.</p>';
+        submitBtn.classList.remove('active');
+        submitBtn.disabled = true;
+        selectedTime = null;
+        return;
+      }
+      const allSlots = generateSlots();
+      const bookedSet = new Set(allFutureBookings[selectedDate] || []);
+      allSlots.forEach(time => {
+        const btn = document.createElement('button');
+        btn.className = 'slot-btn';
+        btn.textContent = time;
+        if (bookedSet.has(time)) {
+          btn.classList.add('booked');
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => selectSlot(time, btn));
+        }
+        slotsContainer.appendChild(btn);
+      });
+      if (selectedTime && !bookedSet.has(selectedTime)) {
+        const prevBtn = [...slotsContainer.children].find(b => b.textContent === selectedTime && !b.classList.contains('booked'));
+        if (prevBtn) selectSlot(selectedTime, prevBtn);
+        else selectedTime = null;
+      } else if (selectedTime && bookedSet.has(selectedTime)) {
+        selectedTime = null;
+        submitBtn.classList.remove('active');
+        submitBtn.disabled = true;
+      }
+    }
+
+    function selectSlot(time, btnElement) {
+      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+      btnElement.classList.add('selected');
+      selectedTime = time;
+      submitBtn.classList.add('active');
+      submitBtn.disabled = false;
+    }
+
+    flatpickr(dateInput, {
+      minDate: 'today',
+      disable: [function(date) { return (date.getDay() === 0 || date.getDay() === 6); }],
+      dateFormat: 'Y-m-d',
+      onChange: function(selectedDates, dateStr) {
+        selectedDate = dateStr;
+        selectedTime = null;
+        submitBtn.classList.remove('active');
+        submitBtn.disabled = true;
+        renderSlots();
+      }
+    });
+
+    submitBtn.addEventListener('click', async () => {
+      if (!selectedDate || !selectedTime) return;
+      submitBtn.textContent = 'Booking...';
+      submitBtn.disabled = true;
+
+      const { data: existing } = await supabaseClient
+        .from('bookings')
+        .select('id')
+        .eq('date', selectedDate)
+        .eq('time', selectedTime)
+        .single();
+
+      if (existing) {
+        showToast('That slot was just booked. Please choose another time.', '⚠️');
+        submitBtn.textContent = 'Confirm Booking';
+        submitBtn.classList.remove('active');
+        await loadAllBookings();
+        renderSlots();
+        return;
+      }
+
+      const { error: insertError } = await supabaseClient
+        .from('bookings')
+        .insert([{ name: userName, email: userEmail, message: userMessage, date: selectedDate, time: selectedTime }]);
+
+      if (insertError) {
+        console.error('Insert error:', insertError);
+        showToast('Booking failed. Please try again.', '❌');
+        submitBtn.textContent = 'Confirm Booking';
+        submitBtn.disabled = false;
+        return;
+      }
+
+      const dateParts = selectedDate.split('-');
+      const formattedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+
+      const timeParts = selectedTime.split(':');
+      let hours = parseInt(timeParts[0], 10);
+      const minutes = timeParts[1];
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      const formattedTime = `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        name: userName,
+        email: userEmail,
+        message: userMessage || 'No additional message provided.',
+        date: formattedDate,
+        time: formattedTime
+      }).catch(err => console.warn('Email not sent:', err));
+
+      showToast('Meeting confirmed! Redirecting to homepage…', '✅');
+
+      sessionStorage.removeItem('calendly_name');
+      sessionStorage.removeItem('calendly_email');
+      sessionStorage.removeItem('calendly_message');
+
+      setTimeout(() => { window.location.href = 'index.html'; }, 2500);
+    });
+
+    function showToast(msg, icon = '🎉', isHtml = false) {
+      const toast = document.getElementById('proToast');
+      const msgSpan = document.getElementById('toastMsg');
+      const iconSpan = toast.querySelector('.toast-icon');
+      if (iconSpan) iconSpan.textContent = icon;
+      if (msgSpan) {
+        if (isHtml) { msgSpan.innerHTML = msg; toast.style.pointerEvents = 'auto'; }
+        else { msgSpan.textContent = msg; toast.style.pointerEvents = 'none'; }
+      }
+      toast.classList.remove('show');
+      void toast.offsetWidth;
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); toast.style.pointerEvents = 'none'; }, 5000);
+    }
+  </script>
+</body>
+</html>
